@@ -241,9 +241,33 @@ export default function SathiManagement() {
 
       {/* Main Split Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* Left Table */}
+        {/* Left Table (Desktop) & Cards (Mobile) */}
         <div className="lg:col-span-8 bg-white rounded-xl border border-[#DCE8DF] overflow-hidden shadow-2xs">
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-slate-100">
+            {filtered.map((f) => {
+              const isSelected = selectedFarmer?.id === f.id;
+              return (
+                <div
+                  key={f.id}
+                  onClick={() => setSelectedId(f.id)}
+                  className={`p-3.5 cursor-pointer text-xs space-y-1 ${isSelected ? 'bg-[#E5F4E9]' : ''}`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-sm text-slate-900">{f.name}</span>
+                    <span className={`px-2 py-0.5 rounded font-semibold text-[11px] ${f.status === 'Active' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>
+                      {f.status}
+                    </span>
+                  </div>
+                  <div className="text-slate-600">{f.mobile} • {f.village}</div>
+                  <div className="flex justify-between text-slate-700 font-semibold pt-0.5">
+                    <span>Crop: {f.mainCrop}</span>
+                    <span>{f.areaAcres} Acres</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead className="bg-[#F6FBF7] border-b border-[#DCE8DF] text-slate-700">
                 <tr>
@@ -407,10 +431,10 @@ export default function SathiManagement() {
         </div>
       </div>
 
-      {/* Add Farmer Modal */}
+      {/* Add Farmer Modal (full screen sheet on mobile) */}
       {showAddFarmer && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-[#DCE8DF] shadow-2xl w-full max-w-md overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-0 sm:p-4">
+          <div className="bg-white w-full h-full sm:h-auto sm:max-w-md sm:rounded-2xl border border-[#DCE8DF] shadow-2xl overflow-hidden flex flex-col">
             <div className="bg-[#1B5E32] text-white px-4 py-3 flex items-center justify-between">
               <span className="font-bold text-sm">Register Farmer in SATHI</span>
               <button type="button" onClick={() => setShowAddFarmer(false)} className="cursor-pointer">

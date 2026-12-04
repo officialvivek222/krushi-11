@@ -19,6 +19,8 @@ import {
   Split,
   Printer,
   UserCheck,
+  ChevronUp,
+  ChevronDown,
 } from 'lucide-react';
 import { db } from '../db/database';
 import { useAppStore } from '../store/useAppStore';
@@ -50,6 +52,7 @@ export default function NewBill() {
   const [selectedCustomerId, setSelectedCustomerId] = useState('');
   const [splitCash, setSplitCash] = useState(0);
   const [splitUpi, setSplitUpi] = useState(0);
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
 
   // Pre-populate sample cart once on initial load to mirror reference demo feel
   useEffect(() => {
@@ -265,9 +268,9 @@ export default function NewBill() {
   }, [handleGenerateBill]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-24 lg:pb-0">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-[#112A1B] tracking-tight">{t.billing.title}</h1>
           <p className="text-xs text-slate-600 font-medium">{t.billing.subtitle}</p>
@@ -276,49 +279,98 @@ export default function NewBill() {
       </div>
 
       {/* Search & Category Pills */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <div className="relative flex-1 min-w-[260px]">
+      <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
+        <div className="relative w-full lg:flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t.billing.searchPlaceholder}
-            className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#D7E4DB] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#1B5E32]/25 focus:border-[#1B5E32]"
+            className="w-full min-h-[44px] pl-10 pr-4 py-2.5 bg-white border border-[#D7E4DB] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#1B5E32]/25 focus:border-[#1B5E32]"
           />
         </div>
-        {[
-          { key: 'All', label: t.common.all, icon: null },
-          { key: 'Seeds', label: t.common.seeds, icon: Sprout },
-          { key: 'Fertilizers', label: t.common.fertilizers, icon: FlaskConical },
-          { key: 'Pesticides', label: t.common.pesticides, icon: ShieldCheck },
-        ].map((cat) => {
-          const Icon = cat.icon;
-          const active = category === cat.key;
-          return (
-            <button
-              key={cat.key}
-              type="button"
-              onClick={() => setCategory(cat.key)}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border cursor-pointer transition-all ${
-                active
-                  ? 'bg-[#1B5E32] text-white border-[#1B5E32] shadow-xs'
-                  : 'bg-white text-slate-700 border-[#D7E4DB] hover:bg-emerald-50'
-              }`}
-            >
-              {Icon && <Icon className="w-3.5 h-3.5" />}
-              <span>{cat.label}</span>
-            </button>
-          );
-        })}
+        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
+          {[
+            { key: 'All', label: t.common.all, icon: null },
+            { key: 'Seeds', label: t.common.seeds, icon: Sprout },
+            { key: 'Fertilizers', label: t.common.fertilizers, icon: FlaskConical },
+            { key: 'Pesticides', label: t.common.pesticides, icon: ShieldCheck },
+          ].map((cat) => {
+            const Icon = cat.icon;
+            const active = category === cat.key;
+            return (
+              <button
+                key={cat.key}
+                type="button"
+                onClick={() => setCategory(cat.key)}
+                className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border cursor-pointer transition-all shrink-0 ${
+                  active
+                    ? 'bg-[#1B5E32] text-white border-[#1B5E32] shadow-xs'
+                    : 'bg-white text-slate-700 border-[#D7E4DB] hover:bg-emerald-50'
+                }`}
+              >
+                {Icon && <Icon className="w-3.5 h-3.5" />}
+                <span>{cat.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Main Split Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Left Catalog */}
         <div className="lg:col-span-7 space-y-3">
-          <div className="bg-white rounded-xl border border-[#DCE8DF] overflow-hidden shadow-2xs">
-            <div className="max-h-[380px] overflow-y-auto">
+          {/* Mobile Catalog Cards */}
+          <div className="md:hidden space-y-2">
+            {filteredItems.map((it) => (
+              <div
+                key={it.id}
+                onClick={() => addToCart(it)}
+                className="bg-white rounded-xl border border-[#DCE8DF] p-3 flex items-center justify-between gap-3 active:bg-emerald-50 cursor-pointer shadow-2xs"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <ProductThumbnail item={it} size="sm" />
+                  <div className="min-w-0">
+                    <div className="font-bold text-sm text-slate-900 truncate">{it.name}</div>
+                    <div className="text-xs text-slate-600 truncate">
+                      {it.marathiName} • {it.company}
+                    </div>
+                    <div className="text-[11px] text-slate-500">
+                      Stock: {it.currentStock} {it.unit}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <div className="text-right">
+                    <div className="font-extrabold text-sm text-[#1B5E32]">{formatINR(it.saleRate)}</div>
+                    <div className="text-[10px] text-slate-400 line-through">{formatINR(it.mrp)}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      addToCart(it);
+                    }}
+                    className="w-11 h-11 rounded-xl border border-[#C6DEC9] bg-emerald-50 text-[#1B5E32] flex items-center justify-center cursor-pointer"
+                    aria-label={`Add ${it.name}`}
+                  >
+                    <Plus className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+            {filteredItems.length === 0 && (
+              <div className="bg-white rounded-xl border border-[#DCE8DF] py-8 text-center text-xs text-slate-400">
+                No matching agricultural items found.
+              </div>
+            )}
+          </div>
+
+          {/* Desktop Catalog Table */}
+          <div className="hidden md:block bg-white rounded-xl border border-[#DCE8DF] overflow-hidden shadow-2xs">
+            <div className="max-h-[380px] overflow-y-auto overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead className="bg-[#1B5E32] text-white text-xs sticky top-0 z-10">
                   <tr>
@@ -476,8 +528,60 @@ export default function NewBill() {
             </select>
           </div>
 
-          {/* Cart Table */}
-          <div className="max-h-[210px] overflow-y-auto">
+          {/* Mobile Cart Cards */}
+          <div className="md:hidden divide-y divide-slate-100">
+            {cart.map((c) => (
+              <div key={c.id} className="p-3 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-bold text-sm text-slate-900 truncate">{c.name}</div>
+                  <div className="text-xs text-slate-500">
+                    {formatINR(c.saleRate)} / {c.unit}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => updateQty(c.id, -1)}
+                      className="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center cursor-pointer"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="font-bold text-xs min-w-[38px] text-center">
+                      {c.qty} {c.unit}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateQty(c.id, 1)}
+                      className="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <div className="text-right min-w-[60px]">
+                    <div className="font-extrabold text-xs text-slate-900">
+                      {formatINR(c.saleRate * c.qty)}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeFromCart(c.id)}
+                    className="p-1.5 text-red-500 cursor-pointer"
+                  >
+                    <XCircle className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+            {cart.length === 0 && (
+              <div className="py-6 text-center text-xs text-slate-400">
+                Tap items above to add them to the bill.
+              </div>
+            )}
+          </div>
+
+          {/* Desktop Cart Table */}
+          <div className="hidden md:block max-h-[210px] overflow-y-auto overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead className="bg-slate-50 text-slate-600 border-b border-slate-200 sticky top-0">
                 <tr>
@@ -582,8 +686,8 @@ export default function NewBill() {
         </div>
       </div>
 
-      {/* Bottom Payment Mode & Generate Bill */}
-      <div className="bg-white rounded-xl border border-[#DCE8DF] p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+      {/* Desktop Bottom Payment Mode & Generate Bill */}
+      <div className="hidden lg:flex bg-white rounded-xl border border-[#DCE8DF] p-3.5 shadow-2xs flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="text-xs font-bold text-slate-700 mr-1">{t.billing.paymentMode}</span>
           {[
@@ -639,6 +743,109 @@ export default function NewBill() {
         >
           <Printer className="w-4 h-4" />
           <span>{t.billing.generateBill}</span>
+        </button>
+      </div>
+
+      {/* Mobile Sticky Bottom Summary Bar + Expandable Sheet */}
+      {mobileSummaryOpen && (
+        <div className="lg:hidden fixed inset-0 z-40 bg-black/50 flex flex-col justify-end">
+          <div className="bg-white rounded-t-2xl p-4 space-y-4 max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <span className="font-extrabold text-base text-[#112A1B]">Bill Summary &amp; Payment</span>
+              <button
+                type="button"
+                onClick={() => setMobileSummaryOpen(false)}
+                className="p-2 rounded-lg bg-slate-100 text-slate-600 cursor-pointer"
+              >
+                <ChevronDown className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-1.5 text-xs">
+              <div className="flex justify-between text-slate-700">
+                <span>{t.billing.subtotal}</span>
+                <span className="font-semibold">{formatINR(subtotal)}</span>
+              </div>
+              <div className="flex justify-between text-red-600">
+                <span>{t.billing.discount}</span>
+                <span className="font-semibold">- {formatINR(effectiveDiscount + effectiveConcession)}</span>
+              </div>
+              <div className="flex justify-between text-slate-600">
+                <span>{t.billing.roundOff}</span>
+                <span>{roundOffDiff >= 0 ? `+ ₹ ${roundOffDiff}` : `- ₹ ${Math.abs(roundOffDiff)}`}</span>
+              </div>
+              <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
+                <span className="text-base font-extrabold text-[#112A1B]">{t.billing.totalAmount}</span>
+                <span className="text-2xl font-extrabold text-[#1B5E32]">{formatINR(roundedTotal)}</span>
+              </div>
+            </div>
+
+            <div>
+              <div className="text-xs font-bold text-slate-700 mb-2">{t.billing.paymentMode}</div>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { key: 'Cash', icon: Banknote },
+                  { key: 'UPI', icon: Smartphone },
+                  { key: 'Udhari', icon: Users },
+                  { key: 'Split', icon: Split },
+                ].map((mode) => {
+                  const Icon = mode.icon;
+                  const active = paymentMode === mode.key;
+                  return (
+                    <button
+                      key={mode.key}
+                      type="button"
+                      onClick={() => setPaymentMode(mode.key)}
+                      className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 cursor-pointer ${
+                        active
+                          ? 'bg-[#1B5E32] text-white border-[#1B5E32]'
+                          : 'bg-slate-50 text-slate-700 border-slate-200'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                      <span>{mode.key}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleGenerateBill}
+              className="w-full min-h-[44px] py-3 bg-[#1B5E32] text-white font-extrabold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Printer className="w-4 h-4" />
+              <span>Save &amp; Generate Bill</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-[#DCE8DF] px-4 py-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => setMobileSummaryOpen((o) => !o)}
+          className="flex items-center gap-2 text-left cursor-pointer min-h-[44px]"
+        >
+          <div>
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              Total ({cart.length} items) • {paymentMode}
+            </div>
+            <div className="text-xl font-extrabold text-[#1B5E32] leading-tight">
+              {formatINR(roundedTotal)}
+            </div>
+          </div>
+          <ChevronUp className="w-4 h-4 text-slate-500" />
+        </button>
+
+        <button
+          type="button"
+          onClick={handleGenerateBill}
+          className="min-h-[44px] px-5 py-2.5 bg-[#1B5E32] hover:bg-[#144726] text-white font-extrabold text-sm rounded-xl shadow-sm flex items-center gap-1.5 cursor-pointer shrink-0"
+        >
+          <Printer className="w-4 h-4" />
+          <span>Save</span>
         </button>
       </div>
     </div>

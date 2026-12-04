@@ -186,21 +186,24 @@ export default function Dashboard() {
       </div>
 
       {/* 4 KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
             <div
               key={card.title}
-              className="bg-white rounded-xl border border-[#DCE8DF] p-3.5 shadow-2xs flex items-center justify-between gap-2"
+              className="bg-white rounded-xl border border-[#DCE8DF] p-3.5 shadow-2xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className={`w-11 h-11 rounded-full ${card.iconBg} text-white flex items-center justify-center shrink-0 shadow-xs`}>
-                  <Icon className="w-5 h-5" />
+              <div className="flex flex-col lg:flex-row lg:items-center gap-2.5 lg:gap-3 min-w-0 w-full">
+                <div className="flex items-center gap-2.5">
+                  <div className={`w-10 h-10 lg:w-11 lg:h-11 rounded-full ${card.iconBg} text-white flex items-center justify-center shrink-0 shadow-xs`}>
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <div className="text-xs font-semibold text-slate-600 lg:hidden">{card.title}</div>
                 </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-slate-600 truncate">{card.title}</div>
-                  <div className="text-xl font-extrabold text-[#112A1B] leading-tight mt-0.5">
+                <div className="min-w-0 w-full">
+                  <div className="hidden lg:block text-xs font-semibold text-slate-600 truncate">{card.title}</div>
+                  <div className="text-2xl lg:text-xl font-extrabold text-[#112A1B] leading-tight mt-0.5 break-words">
                     {card.value}
                   </div>
                   <div className={`text-[11px] font-semibold mt-0.5 ${card.subColor}`}>
@@ -208,7 +211,7 @@ export default function Dashboard() {
                   </div>
                 </div>
               </div>
-              <div className="w-20 h-11 shrink-0">
+              <div className="w-full lg:w-20 h-12 lg:h-11 shrink-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={card.sparkData}>
                     <Area
@@ -285,7 +288,7 @@ export default function Dashboard() {
           <div className="bg-[#1B5E32] text-white px-4 py-2.5 font-bold text-sm">
             {t.dashboard.paymentMix}
           </div>
-          <div className="flex-1 p-4 flex items-center justify-between gap-4">
+          <div className="flex-1 p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="relative w-44 h-44 shrink-0">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -311,7 +314,7 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="flex-1 space-y-3 text-xs">
+            <div className="flex-1 w-full space-y-3 text-xs">
               {paymentMixData.map((p) => (
                 <div key={p.name} className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">

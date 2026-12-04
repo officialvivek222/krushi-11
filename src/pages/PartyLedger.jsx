@@ -314,7 +314,30 @@ export default function PartyLedger() {
             <span>Ledger Transactions</span>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Ledger Cards */}
+          <div className="md:hidden divide-y divide-slate-100">
+            {ledgerRows.map((r) => (
+              <div key={r.key} className="p-3.5 space-y-1 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-slate-900">{r.refNo}</span>
+                  <span className={`px-2 py-0.5 rounded font-semibold text-[11px] ${r.type === 'Purchase' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}`}>
+                    {r.type}
+                  </span>
+                </div>
+                <div className="text-slate-600">{formatDisplayDate(r.date)} • {r.particulars}</div>
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-slate-600">
+                    {r.debit > 0 ? `Dr: ${formatINR(r.debit)}` : `Cr: ${formatINR(r.credit)}`}
+                  </span>
+                  <span className={`font-extrabold ${r.balance > 0 ? 'text-red-600' : 'text-emerald-700'}`}>
+                    Bal: {formatINR(r.balance)}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead className="bg-[#F6FBF7] border-b border-[#DCE8DF] text-slate-700">
                 <tr>

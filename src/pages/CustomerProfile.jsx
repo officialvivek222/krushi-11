@@ -311,8 +311,35 @@ export default function CustomerProfile() {
         </button>
       </div>
 
-      {/* Transactions Table */}
-      <div className="bg-white rounded-xl border border-[#DCE8DF] overflow-hidden shadow-2xs">
+      {/* Transactions Table (Desktop) & Cards (Mobile) */}
+      <div className="md:hidden space-y-2">
+        {filteredTx.map((tx) => (
+          <div key={tx.key} className="bg-white rounded-xl border border-[#DCE8DF] p-3.5 shadow-2xs space-y-1.5 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-slate-900">{tx.refNo}</span>
+              <span
+                className={`px-2 py-0.5 rounded font-semibold text-[11px] ${
+                  tx.type === 'Purchase' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'
+                }`}
+              >
+                {tx.type}
+              </span>
+            </div>
+            <div className="text-slate-600">{formatDisplayDate(tx.date)} • {tx.description}</div>
+            <div className="flex items-center justify-between pt-1 border-t border-slate-100">
+              <span className="text-slate-500">
+                {tx.purchase > 0 ? `Purchase: ${formatINR(tx.purchase)}` : `Paid: ${formatINR(tx.payment)}`}
+              </span>
+              <span className={`font-extrabold ${tx.balance > 0 ? 'text-red-600' : 'text-emerald-700'}`}>
+                Bal: {formatINR(tx.balance)}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="hidden md:block bg-white rounded-xl border border-[#DCE8DF] overflow-hidden shadow-2xs">
+        <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead className="bg-[#F6FBF7] border-b border-[#DCE8DF] text-slate-700">
             <tr>
@@ -368,12 +395,13 @@ export default function CustomerProfile() {
             )}
           </tbody>
         </table>
+        </div>
       </div>
 
-      {/* Edit Profile Modal */}
+      {/* Edit Profile Modal (full screen sheet on mobile) */}
       {showEditModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-[#DCE8DF] shadow-2xl w-full max-w-md overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-0 sm:p-4">
+          <div className="bg-white w-full h-full sm:h-auto sm:max-w-md sm:rounded-2xl border border-[#DCE8DF] shadow-2xl overflow-hidden flex flex-col">
             <div className="bg-[#1B5E32] text-white px-4 py-3 flex items-center justify-between">
               <span className="font-bold text-sm">Edit Customer Profile</span>
               <button type="button" onClick={() => setShowEditModal(false)} className="cursor-pointer">

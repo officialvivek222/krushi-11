@@ -162,6 +162,7 @@ export default function WhatsAppSharing() {
               </div>
             </div>
 
+            <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs border border-emerald-100 rounded-lg overflow-hidden">
               <thead className="bg-[#E5F3E8] text-[#112A1B]">
                 <tr>
@@ -186,6 +187,7 @@ export default function WhatsAppSharing() {
                 ))}
               </tbody>
             </table>
+            </div>
 
             <div className="mt-3 flex justify-end">
               <div className="w-56 space-y-1 text-xs">

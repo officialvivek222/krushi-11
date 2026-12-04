@@ -354,10 +354,10 @@ export default function SathiHelper() {
         </div>
       </div>
 
-      {/* Fertilizer Calculator Modal */}
+      {/* Fertilizer Calculator Modal (full screen sheet on mobile) */}
       {showCalc && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-[#DCE8DF] shadow-2xl w-full max-w-sm overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-0 sm:p-4">
+          <div className="bg-white w-full h-full sm:h-auto sm:max-w-sm sm:rounded-2xl border border-[#DCE8DF] shadow-2xl overflow-hidden flex flex-col">
             <div className="bg-[#1B5E32] text-white px-4 py-3 flex items-center justify-between">
               <span className="font-bold text-sm">Fertilizer Calculator ({selectedCrop})</span>
               <button type="button" onClick={() => setShowCalc(false)} className="cursor-pointer">

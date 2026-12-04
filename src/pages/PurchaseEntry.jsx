@@ -380,7 +380,53 @@ export default function PurchaseEntry() {
               <span>Purchase Cart</span>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile Purchase Cart Cards */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {cart.map((c) => (
+                <div key={c.itemId} className="p-3 space-y-2 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-sm text-slate-900">{c.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => removeCartItem(c.itemId)}
+                      className="p-1.5 text-red-500 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 items-center">
+                    <div>
+                      <span className="text-[10px] text-slate-500 block">Qty ({c.unit})</span>
+                      <input
+                        type="number"
+                        min="1"
+                        value={c.qty}
+                        onChange={(e) => updateCartField(c.itemId, 'qty', e.target.value)}
+                        className="w-full min-h-[40px] text-center border border-slate-300 rounded-lg font-bold"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-500 block">Rate (₹)</span>
+                      <input
+                        type="number"
+                        min="0"
+                        value={c.purchaseRate}
+                        onChange={(e) => updateCartField(c.itemId, 'purchaseRate', e.target.value)}
+                        className="w-full min-h-[40px] text-right border border-slate-300 rounded-lg px-2 font-semibold"
+                      />
+                    </div>
+                    <div className="text-right">
+                      <span className="text-[10px] text-slate-500 block">Amount</span>
+                      <span className="font-extrabold text-sm text-[#1B5E32]">
+                        {formatINR(c.qty * c.purchaseRate)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead className="bg-[#F6FBF7] border-b border-[#DCE8DF] text-slate-700">
                   <tr>
@@ -517,10 +563,10 @@ export default function PurchaseEntry() {
         </div>
       </div>
 
-      {/* Purchase List Modal */}
+      {/* Purchase List Modal (full screen sheet on mobile) */}
       {showPurchaseList && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-[#DCE8DF] shadow-2xl w-full max-w-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-0 sm:p-4">
+          <div className="bg-white w-full h-full sm:h-auto sm:max-w-2xl sm:rounded-2xl border border-[#DCE8DF] shadow-2xl overflow-hidden flex flex-col">
             <div className="bg-[#1B5E32] text-white px-4 py-3 flex items-center justify-between">
               <span className="font-bold text-sm">Saved Purchases</span>
               <button type="button" onClick={() => setShowPurchaseList(false)} className="cursor-pointer">

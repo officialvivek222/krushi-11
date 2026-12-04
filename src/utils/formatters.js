@@ -81,6 +81,18 @@ export function formatDisplayDate(dateInput) {
 }
 
 /**
+ * Format today's real date as e.g. "Fri, 04 Dec 2026"
+ */
+export function todayDisplayDate() {
+  return new Date().toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+/**
  * Get today's date as YYYY-MM-DD
  */
 export function todayISO() {

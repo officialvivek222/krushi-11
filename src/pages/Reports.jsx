@@ -292,11 +292,12 @@ export default function Reports() {
 
       {/* Bottom Row: Top Selling Items & Stock Alerts */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7 bg-white rounded-xl border border-[#DCE8DF] p-4 shadow-2xs">
+        <div className="lg:col-span-7 bg-white rounded-xl border border-[#DCE8DF] p-4 shadow-2xs overflow-hidden">
           <div className="font-bold text-sm text-[#112A1B] flex items-center gap-2 mb-3">
             <Trophy className="w-4 h-4 text-amber-500" />
             <span>Top Selling Items</span>
           </div>
+          <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead className="bg-[#F6FBF7] border-b border-[#DCE8DF] text-slate-700">
               <tr>
@@ -329,9 +330,10 @@ export default function Reports() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
 
-        <div className="lg:col-span-5 bg-white rounded-xl border border-[#DCE8DF] p-4 shadow-2xs">
+        <div className="lg:col-span-5 bg-white rounded-xl border border-[#DCE8DF] p-4 shadow-2xs overflow-hidden">
           <div className="flex items-center justify-between mb-3">
             <div className="font-bold text-sm text-[#112A1B] flex items-center gap-2">
               <Bell className="w-4 h-4 text-red-500" />

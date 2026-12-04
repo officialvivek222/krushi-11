@@ -409,6 +409,26 @@ export default function Payments() {
           </select>
         </div>
 
+        {/* Mobile Recent Payments Cards */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {filteredPayments.slice(0, 15).map((p) => (
+            <div key={p.id} className="p-3.5 space-y-1 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-sm text-slate-900">{p.partyName}</span>
+                <span className="font-extrabold text-sm text-[#1B5E32]">{formatINR(p.amount)}</span>
+              </div>
+              <div className="flex items-center justify-between text-slate-600">
+                <span>{formatDisplayDate(p.date)} • {p.mode}</span>
+                <span className={`px-2 py-0.5 rounded font-semibold text-[11px] ${p.type === 'Received' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}`}>
+                  {p.type}
+                </span>
+              </div>
+              {p.remarks && <div className="text-[11px] text-slate-500">{p.remarks}</div>}
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead className="bg-[#F6FBF7] border-b border-[#DCE8DF] text-slate-700">
             <tr>
@@ -447,6 +467,7 @@ export default function Payments() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

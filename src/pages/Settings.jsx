@@ -508,10 +508,10 @@ export default function Settings() {
         </div>
       )}
 
-      {/* Add User Modal */}
+      {/* Add User Modal (full screen sheet on mobile) */}
       {showAddUser && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-[#DCE8DF] shadow-2xl w-full max-w-sm overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-0 sm:p-4">
+          <div className="bg-white w-full h-full sm:h-auto sm:max-w-sm sm:rounded-2xl border border-[#DCE8DF] shadow-2xl overflow-hidden flex flex-col">
             <div className="bg-[#1B5E32] text-white px-4 py-3 flex items-center justify-between">
               <span className="font-bold text-sm">Add System User</span>
               <button type="button" onClick={() => setShowAddUser(false)} className="cursor-pointer">

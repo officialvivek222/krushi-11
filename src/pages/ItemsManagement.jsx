@@ -270,9 +270,70 @@ export default function ItemsManagement() {
         </div>
       </div>
 
-      {/* Table */}
+      {/* Table (Desktop) & Cards (Mobile) */}
+      <div className="md:hidden space-y-2.5">
+        {paginated.map((it) => {
+          const status = getStockStatus(it.currentStock, it.minStock);
+          const statusClass =
+            status === 'In Stock'
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+              : status === 'Low Stock'
+              ? 'bg-amber-50 text-amber-700 border-amber-200'
+              : 'bg-red-50 text-red-700 border-red-200';
+          return (
+            <div key={it.id} className="bg-white rounded-xl border border-[#DCE8DF] p-3.5 shadow-2xs space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-bold text-sm text-slate-900 truncate">{it.name}</div>
+                  <div className="text-xs text-slate-600 truncate">
+                    {it.marathiName} • {it.company}
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="font-extrabold text-sm text-[#1B5E32]">{formatINR(it.saleRate)}</div>
+                  <div className="text-[11px] font-semibold text-slate-600">
+                    {formatStockUnit(it.currentStock, it.unit)}
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-semibold ${statusClass}`}>
+                  {status}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/items/edit/${it.id}`)}
+                    className="p-2 rounded-lg bg-emerald-50 text-[#1B5E32] cursor-pointer"
+                    aria-label="Edit"
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/batches/${it.id}`)}
+                    className="p-2 rounded-lg bg-blue-50 text-blue-700 cursor-pointer"
+                    aria-label="View Batches"
+                  >
+                    <Eye className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(it)}
+                    className="p-2 rounded-lg bg-red-50 text-red-600 cursor-pointer"
+                    aria-label="Delete"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
       <div className="bg-white rounded-xl border border-[#DCE8DF] overflow-hidden shadow-2xs">
-        <div className="overflow-x-auto">
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead className="bg-[#F6FBF7] border-b border-[#DCE8DF] text-slate-700">
               <tr>
