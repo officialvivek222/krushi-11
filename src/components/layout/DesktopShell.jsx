@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   Home,
@@ -13,7 +13,6 @@ import {
   Sprout,
   Settings,
   CheckCircle2,
-  ChevronRight,
   Bell,
   LogOut,
   Calendar,
@@ -22,6 +21,7 @@ import {
   Square,
   X,
   Leaf,
+  Menu,
 } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import { translations } from '../../i18n/translations';
@@ -31,6 +31,7 @@ export default function DesktopShell() {
   const location = useLocation();
   const { user, logout, language, toggleLanguage, toasts, removeToast } = useAppStore();
   const t = translations[language] || translations.en;
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   // Global keyboard shortcuts (F2 = New Bill, F3 = Purchase, F4 = Payments)
   useEffect(() => {
@@ -72,12 +73,20 @@ export default function DesktopShell() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F3F8F4] text-[#1A2E22]">
       {/* Windows Desktop Title Bar */}
-      <div className="no-print h-8 bg-[#165B33] text-white flex items-center justify-between px-3 select-none shrink-0">
-        <div className="flex items-center gap-2 text-xs font-medium tracking-wide">
-          <span className="w-4 h-4 rounded bg-white/15 flex items-center justify-center">
+      <div className="no-print h-9 sm:h-8 bg-[#165B33] text-white flex items-center justify-between px-3 select-none shrink-0">
+        <div className="flex items-center gap-2 text-xs font-medium tracking-wide min-w-0">
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen((o) => !o)}
+            className="lg:hidden p-1 -ml-1 rounded hover:bg-white/15 cursor-pointer"
+            aria-label="Toggle Navigation"
+          >
+            <Menu className="w-4 h-4" />
+          </button>
+          <span className="w-4 h-4 rounded bg-white/15 flex items-center justify-center shrink-0">
             <Leaf className="w-3 h-3 text-emerald-200" />
           </span>
-          <span>Krushi Seva Kendra - Nisarg Agro</span>
+          <span className="truncate">Krushi Seva Kendra - Nisarg Agro</span>
           <span className="text-emerald-200/80 hidden sm:inline">• {t.common.nonGst}</span>
         </div>
         <div className="flex items-center gap-1">
@@ -103,9 +112,21 @@ export default function DesktopShell() {
       </div>
 
       {/* Main Body */}
-      <div className="flex-1 flex min-h-0 overflow-hidden">
+      <div className="flex-1 flex min-h-0 overflow-hidden relative">
+        {/* Mobile Backdrop */}
+        {mobileNavOpen && (
+          <div
+            onClick={() => setMobileNavOpen(false)}
+            className="no-print fixed inset-0 z-30 bg-black/40 lg:hidden"
+          />
+        )}
+
         {/* Left Sidebar */}
-        <aside className="no-print w-[228px] bg-white border-r border-[#DDE8E0] flex flex-col justify-between shrink-0">
+        <aside
+          className={`no-print w-[228px] bg-white border-r border-[#DDE8E0] flex flex-col justify-between shrink-0 fixed inset-y-0 left-0 z-40 transition-transform duration-200 lg:static lg:translate-x-0 overflow-y-auto ${
+            mobileNavOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
+          }`}
+        >
           <div>
             {/* Brand Header */}
             <div className="px-4 py-3.5 border-b border-[#EDF3EE] flex items-center gap-2.5">
@@ -137,6 +158,7 @@ export default function DesktopShell() {
                   <NavLink
                     key={item.to}
                     to={item.to}
+                    onClick={() => setMobileNavOpen(false)}
                     className={({ isActive }) => {
                       const active = isActive || isPrefixMatch;
                       return `flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-all ${
@@ -193,7 +215,7 @@ export default function DesktopShell() {
 
         {/* Main Content Area */}
         <main className="flex-1 overflow-y-auto min-w-0">
-          <div className="max-w-[1440px] mx-auto p-5">
+          <div className="max-w-[1440px] mx-auto p-3 sm:p-5">
             <Outlet />
           </div>
         </main>
