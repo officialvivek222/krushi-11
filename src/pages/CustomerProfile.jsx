@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import * as XLSX from 'xlsx';
 import {
   ArrowLeft,
   Pencil,
@@ -22,6 +21,7 @@ import {
 import { db } from '../db/database';
 import { useAppStore } from '../store/useAppStore';
 import { formatINR, formatDisplayDate } from '../utils/formatters';
+import { exportToExcel } from '../utils/excel';
 
 export default function CustomerProfile() {
   const { id } = useParams();
@@ -129,11 +129,12 @@ export default function CustomerProfile() {
     setShowEditModal(false);
   };
 
-  const handleExport = () => {
-    const ws = XLSX.utils.json_to_sheet(filteredTx);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'CustomerTransactions');
-    XLSX.writeFile(wb, `${customer.name.replace(/\s+/g, '_')}_Statement.xlsx`);
+  const handleExport = async () => {
+    await exportToExcel(
+      filteredTx,
+      'CustomerTransactions',
+      `${customer.name.replace(/\s+/g, '_')}_Statement.xlsx`
+    );
     addToast('Exported customer transactions');
   };
 

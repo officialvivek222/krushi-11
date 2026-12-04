@@ -1,8 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import {
   ArrowLeft,
   MessageCircle,
@@ -18,6 +16,7 @@ import {
 import { db } from '../db/database';
 import { useAppStore } from '../store/useAppStore';
 import { formatINR, formatDisplayDate } from '../utils/formatters';
+import { downloadSalesBillPdf } from '../utils/pdf';
 
 export default function WhatsAppSharing() {
   const { id } = useParams();
@@ -68,30 +67,14 @@ export default function WhatsAppSharing() {
     }
   }, [activeCustomer, bill, templateLang]);
 
-  const generatePdfFile = () => {
+  const generatePdfFile = async () => {
     if (!bill) return;
-    const doc = new jsPDF();
-    doc.setFillColor(27, 94, 50);
-    doc.rect(14, 12, 182, 16, 'F');
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(14);
-    doc.text('Nisarg Agro - Krushi Seva Kendra (SALES BILL)', 20, 22);
-    doc.setTextColor(30, 41, 59);
-    doc.setFontSize(10);
-    doc.text(`Bill No: ${bill.billNo}  |  Date: ${formatDisplayDate(bill.date)}`, 14, 36);
-    doc.text(`Customer: ${activeCustomer?.name || bill.customerName}`, 14, 42);
-    autoTable(doc, {
-      startY: 48,
-      head: [['#', 'Item Name', 'Qty', 'Rate (Rs.)', 'Amount (Rs.)']],
-      body: (bill.items || []).map((it, i) => [i + 1, it.name, `${it.qty} ${it.unit}`, it.rate, it.amount]),
-      headStyles: { fillColor: [27, 94, 50] },
-    });
-    doc.save(`${bill.billNo}.pdf`);
+    await downloadSalesBillPdf(bill, { customerName: activeCustomer?.name });
     addToast(`Downloaded ${bill.billNo}.pdf`);
   };
 
-  const handleSendWhatsApp = () => {
-    if (sendPdf) generatePdfFile();
+  const handleSendWhatsApp = async () => {
+    if (sendPdf) await generatePdfFile();
     const phone = (activeCustomer?.mobile || '').replace(/\D/g, '');
     const waPhone = phone.length === 10 ? `91${phone}` : phone;
     const url = `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`;

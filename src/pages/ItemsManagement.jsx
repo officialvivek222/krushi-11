@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import * as XLSX from 'xlsx';
 import {
   Package,
   Sprout,
@@ -20,6 +19,7 @@ import {
 import { db } from '../db/database';
 import { useAppStore } from '../store/useAppStore';
 import { formatINR, formatStockUnit, getStockStatus } from '../utils/formatters';
+import { exportToExcel, readExcelRows } from '../utils/excel';
 
 export default function ItemsManagement() {
   const navigate = useNavigate();
@@ -72,7 +72,7 @@ export default function ItemsManagement() {
   const safePage = Math.min(page, totalPages);
   const paginated = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     const rows = filtered.map((it, idx) => ({
       '#': idx + 1,
       'Item Code': it.itemCode,
@@ -88,10 +88,7 @@ export default function ItemsManagement() {
       'Available Stock': it.currentStock,
       Status: getStockStatus(it.currentStock, it.minStock),
     }));
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Items');
-    XLSX.writeFile(wb, 'Nisarg_Agro_Items.xlsx');
+    await exportToExcel(rows, 'Items', 'Nisarg_Agro_Items.xlsx');
     addToast('Exported items to Nisarg_Agro_Items.xlsx');
   };
 
@@ -99,10 +96,7 @@ export default function ItemsManagement() {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf);
-      const sheet = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(sheet);
+      const rows = await readExcelRows(file);
       let imported = 0;
       for (const r of rows) {
         const name = r['Item Name'] || r.name || r.Name;

@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import * as XLSX from 'xlsx';
 import {
   BarChart3,
   AlertTriangle,
@@ -21,6 +20,7 @@ import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 import { db } from '../db/database';
 import { useAppStore } from '../store/useAppStore';
 import { formatINR, formatNumberIN, formatStockUnit, getStockStatus, todayISO } from '../utils/formatters';
+import { exportToExcel } from '../utils/excel';
 
 export default function StockOverview() {
   const navigate = useNavigate();
@@ -99,7 +99,7 @@ export default function StockOverview() {
     [items]
   );
 
-  const handleExport = () => {
+  const handleExport = async () => {
     const rows = filtered.map((it, idx) => ({
       '#': idx + 1,
       'Item Name': it.name,
@@ -112,10 +112,7 @@ export default function StockOverview() {
       'Stock Value (INR)': (it.currentStock || 0) * (it.purchaseRate || 0),
       Status: getStockStatus(it.currentStock, it.minStock),
     }));
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'StockOverview');
-    XLSX.writeFile(wb, 'Nisarg_Agro_Stock_Overview.xlsx');
+    await exportToExcel(rows, 'StockOverview', 'Nisarg_Agro_Stock_Overview.xlsx');
     addToast('Exported stock overview to Excel');
   };
 

@@ -3,7 +3,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import JsBarcode from 'jsbarcode';
 import {
   ArrowLeft,
   Package,
@@ -119,22 +118,29 @@ export default function AddEditItem() {
     load();
   }, [id, isEdit, reset, setValue]);
 
-  // Render SVG barcode via JsBarcode
+  // Render SVG barcode via JsBarcode (loaded on demand)
   useEffect(() => {
+    let cancelled = false;
     if (barcodeRef.current && barcodeVal && barcodeVal.trim().length >= 4) {
-      try {
-        JsBarcode(barcodeRef.current, barcodeVal.trim(), {
-          format: 'CODE128',
-          width: 1.5,
-          height: 36,
-          displayValue: true,
-          fontSize: 11,
-          margin: 4,
-        });
-      } catch {
-        // ignore invalid intermediate input
-      }
+      import('jsbarcode').then(({ default: JsBarcode }) => {
+        if (cancelled || !barcodeRef.current) return;
+        try {
+          JsBarcode(barcodeRef.current, barcodeVal.trim(), {
+            format: 'CODE128',
+            width: 1.5,
+            height: 36,
+            displayValue: true,
+            fontSize: 11,
+            margin: 4,
+          });
+        } catch {
+          // ignore invalid intermediate input
+        }
+      });
     }
+    return () => {
+      cancelled = true;
+    };
   }, [barcodeVal]);
 
   const handleGenerateBarcode = () => {

@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import * as XLSX from 'xlsx';
 import {
   Sprout,
   FileSpreadsheet,
@@ -22,6 +21,7 @@ import {
 } from 'lucide-react';
 import { db } from '../db/database';
 import { useAppStore } from '../store/useAppStore';
+import { exportToExcel } from '../utils/excel';
 
 export default function SathiManagement() {
   const navigate = useNavigate();
@@ -108,11 +108,8 @@ export default function SathiManagement() {
     addToast('Registered new farmer in SATHI');
   };
 
-  const handleExport = () => {
-    const ws = XLSX.utils.json_to_sheet(filtered);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'SATHI_Farmers');
-    XLSX.writeFile(wb, 'Nisarg_Agro_SATHI_Farmers.xlsx');
+  const handleExport = async () => {
+    await exportToExcel(filtered, 'SATHI_Farmers', 'Nisarg_Agro_SATHI_Farmers.xlsx');
     addToast('Exported SATHI farmers to Excel');
   };
 

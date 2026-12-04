@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import * as XLSX from 'xlsx';
 import {
   Users,
   Truck,
@@ -24,6 +23,7 @@ import {
 import { db } from '../db/database';
 import { useAppStore } from '../store/useAppStore';
 import { formatINR } from '../utils/formatters';
+import { exportToExcel, readExcelRows } from '../utils/excel';
 
 export default function CustomersSuppliers() {
   const navigate = useNavigate();
@@ -179,11 +179,8 @@ export default function CustomersSuppliers() {
     addToast(`Deleted ${party.name}`);
   };
 
-  const handleExport = () => {
-    const ws = XLSX.utils.json_to_sheet(filteredList);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, activeTab);
-    XLSX.writeFile(wb, `Nisarg_Agro_${activeTab}.xlsx`);
+  const handleExport = async () => {
+    await exportToExcel(filteredList, activeTab, `Nisarg_Agro_${activeTab}.xlsx`);
     addToast(`Exported ${activeTab} to Excel`);
   };
 
@@ -191,9 +188,7 @@ export default function CustomersSuppliers() {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf);
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      const rows = await readExcelRows(file);
       let count = 0;
       for (const r of rows) {
         const name = r.name || r['Customer Name'] || r['Supplier Name'];

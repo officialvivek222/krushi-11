@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import * as XLSX from 'xlsx';
 import {
   ArrowDown,
   ArrowUp,
@@ -19,6 +18,7 @@ import {
 import { db } from '../db/database';
 import { useAppStore } from '../store/useAppStore';
 import { formatINR, formatDisplayDate, todayISO } from '../utils/formatters';
+import { exportToExcel } from '../utils/excel';
 
 export default function Payments() {
   const navigate = useNavigate();
@@ -122,11 +122,8 @@ export default function Payments() {
     setRemarks('');
   };
 
-  const handleExport = () => {
-    const ws = XLSX.utils.json_to_sheet(filteredPayments);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Payments');
-    XLSX.writeFile(wb, 'Nisarg_Agro_Payments.xlsx');
+  const handleExport = async () => {
+    await exportToExcel(filteredPayments, 'Payments', 'Nisarg_Agro_Payments.xlsx');
     addToast('Exported payments to Excel');
   };
 

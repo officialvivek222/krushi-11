@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import * as XLSX from 'xlsx';
 import {
   Printer,
   FileSpreadsheet,
@@ -23,6 +22,7 @@ import {
 import { db } from '../db/database';
 import { useAppStore } from '../store/useAppStore';
 import { formatINR, formatDisplayDate } from '../utils/formatters';
+import { exportToExcel } from '../utils/excel';
 
 export default function PartyLedger() {
   const navigate = useNavigate();
@@ -137,11 +137,8 @@ export default function PartyLedger() {
     .slice(0, 2)
     .toUpperCase();
 
-  const handleExport = () => {
-    const ws = XLSX.utils.json_to_sheet(ledgerRows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Ledger');
-    XLSX.writeFile(wb, `${party.name.replace(/\s+/g, '_')}_Ledger.xlsx`);
+  const handleExport = async () => {
+    await exportToExcel(ledgerRows, 'Ledger', `${party.name.replace(/\s+/g, '_')}_Ledger.xlsx`);
     addToast('Exported party ledger to Excel');
   };
 

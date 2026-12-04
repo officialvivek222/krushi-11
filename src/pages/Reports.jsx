@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import * as XLSX from 'xlsx';
 import {
   BarChart3,
   FileSpreadsheet,
@@ -32,6 +31,7 @@ import {
 import { db } from '../db/database';
 import { useAppStore } from '../store/useAppStore';
 import { formatINR, getStockStatus } from '../utils/formatters';
+import { exportToExcel } from '../utils/excel';
 
 const TREND_DATA = [
   { date: '01 Jan', sales: 8000, purchase: 5200, profit: 2800 },
@@ -86,7 +86,7 @@ export default function Reports() {
     [items]
   );
 
-  const handleExport = () => {
+  const handleExport = async () => {
     const rows = items.map((it) => ({
       Item: it.name,
       Category: it.category,
@@ -95,10 +95,7 @@ export default function Reports() {
       'Sale Rate': it.saleRate,
       'Stock Value': (it.currentStock || 0) * (it.purchaseRate || 0),
     }));
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Report');
-    XLSX.writeFile(wb, `Nisarg_Agro_${reportTab}_Report.xlsx`);
+    await exportToExcel(rows, 'Report', `Nisarg_Agro_${reportTab}_Report.xlsx`);
     addToast('Exported report to Excel');
   };
 
